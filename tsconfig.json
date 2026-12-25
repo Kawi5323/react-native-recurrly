@@ -6,7 +6,9 @@
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"],
       "@/global.css": ["./global.css"],
-      "@/constants/*": ["./constants/*"]
+      "@/constants/*": ["./constants/*"],
+      "@/lib/*": ["./lib/*"],
+      "@/components/*": ["./components/*"]
     }
   },
   "include": [
