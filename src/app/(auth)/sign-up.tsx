@@ -1,13 +1,5 @@
-import { Link } from "expo-router";
-import { Text, View } from "react-native";
+import AuthScreen from "@/components/AuthScreen";
 
-const SignUp = () => {
-  return (
-    <View>
-      <Text>SignUp</Text>
-      <Link href={"/(auth)/sign-in"}>Sign In</Link>
-    </View>
-  );
-};
-
-export default SignUp;
+export default function SignUp() {
+  return <AuthScreen mode="sign-up" />;
+}
