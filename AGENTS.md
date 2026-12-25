@@ -39,3 +39,19 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+<!-- posthog:setup:start -->
+## PostHog
+
+This folder sends data to PostHog project 417860 on https://eu.posthog.com, set in `posthog.json`. Start PostHog tasks with these commands:
+
+- Adding tracking for a new feature: `hog skills read instrument-product-analytics`
+- Feature flags and experiments: `hog skills read instrument-feature-flags`, `hog skills read instrument-experiments`
+- Debugging errors (error tracking): `hog skills read instrument-error-tracking`
+- Logs, metrics, and tracing (APM): `hog skills read instrument-logs`, `hog skills read instrument-metrics`, `hog skills read instrument-tracing`
+- Querying data from other tools (data warehouse): `hog skills read instrument-data-warehouse`
+- Tracking how agents use an MCP server (MCP analytics): `hog skills read instrument-mcp-analytics`
+- Checking metrics or answering product questions: pass the HogQL on stdin, as in `hog query run - < query.sql` (see `hog skills search query data` for how to write HogQL)
+- Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
+- Anything else: `hog skills search <keywords>`
+<!-- posthog:setup:end -->

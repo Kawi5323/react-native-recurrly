@@ -1,6 +1,7 @@
 import { useSignIn, useSignUp } from "@clerk/expo";
 import { Link } from "expo-router";
 import { styled } from "nativewind";
+import { usePostHog } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -34,6 +35,7 @@ class FormError extends Error {}
 export default function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
+  const posthog = usePostHog();
   const signup = mode === "sign-up";
   const [step, setStep] = useState<Step>("credentials");
   const [email, setEmail] = useState("");
@@ -79,6 +81,8 @@ export default function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
   async function finishSignIn() {
     if (signIn.status === "complete") {
       check(await signIn.finalize());
+      posthog?.capture("user_signed_in", { method: "email_password" });
+      posthog?.logger.info("user sign-in completed", { method: "email_password" });
     } else if (signIn.status === "needs_second_factor" || signIn.status === "needs_client_trust") {
       if (signIn.supportedSecondFactors.some(f => f.strategy === "totp")) {
         changeStep("totp");
@@ -115,13 +119,19 @@ export default function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
           return finishSignIn();
         }
         check(await signUp.password({ emailAddress: identifier, password }));
-        if (signUp.status === "complete") return check(await signUp.finalize());
+        if (signUp.status === "complete") {
+          check(await signUp.finalize());
+          posthog?.capture("user_signed_up", { method: "email_password" });
+          return;
+        }
         changeStep("signupCode");
         return check(await signUp.verifications.sendEmailCode());
       case "signupCode":
         check(await signUp.verifications.verifyEmailCode({ code }));
         if (signUp.status !== "complete") throw new FormError("Your account needs additional information before sign-up can finish.");
-        return check(await signUp.finalize());
+        check(await signUp.finalize());
+        posthog?.capture("user_signed_up", { method: "email_password" });
+        return;
       case "resetEmail":
         check(await signIn.create({ identifier }));
         check(await signIn.resetPasswordEmailCode.sendCode());
@@ -131,6 +141,7 @@ export default function AuthScreen({ mode }: { mode: "sign-in" | "sign-up" }) {
         return changeStep("newPassword");
       case "newPassword":
         check(await signIn.resetPasswordEmailCode.submitPassword({ password }));
+        posthog?.capture("password_reset_completed");
         break;
       case "totp":
         check(await signIn.mfa.verifyTOTP({ code }));
